@@ -1,0 +1,152 @@
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
+const API_KEY = process.env.EXPO_PUBLIC_API_KEY;
+
+// Centralized fetch helper
+const apiFetch = async (url: string, options: RequestInit = {}) => {
+
+  const res = await fetch(`${API_URL}${url}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': API_KEY as string, 
+      ...(options.headers || {}),
+    },
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Request failed: ${res.status} - ${text}`);
+  }
+
+  return res;
+};
+
+//==========================================
+// Projects
+//==========================================
+
+// Create Project
+export const createProject = async (name: string, description: string) => {
+  const res = await apiFetch('/projects', {
+    method: 'POST',
+    body: JSON.stringify({ name, description }),
+  });
+
+  return res.json();
+};
+
+// Get Projects
+export const getProjects = async () => {
+  const res = await apiFetch('/projects');
+  return res.json();
+};
+
+// Get project by id
+export const getProjectById = async (id: number) => {
+  const res = await apiFetch(`/projects/${id}`);
+  return res.json();
+}
+
+// Update project by id
+export const updateProjectById = async (id: number, name: string, description: string) => {
+  const res = await apiFetch(`/projects/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({name, description})
+  });
+
+  return res.json();
+}
+
+// Delete project by id
+export const deleteProjectById = async (id: number) => {
+  await apiFetch(`/projects/${id}`, {
+    method: 'DELETE'
+  });
+}
+
+//==========================================
+// Locals
+//==========================================
+
+// Create local
+export const createLocal = async (projectId: number, name: string) => {
+  const res = await apiFetch(`/projects/${projectId}/locals`, {
+    method: 'POST',
+    body: JSON.stringify({ name }),
+  });
+
+  return res.json();
+};
+
+// Get Locals
+export const getLocals = async (projectId: number) => {
+  const res = await apiFetch(`/projects/${projectId}/locals`);
+  return res.json();
+};
+
+// Get local by id
+export const getLocalById = async (projectId: number, id: number) => {
+  const res = await apiFetch(`/projects/${projectId}/locals/${id}`);
+  return res.json();
+}
+
+// Update local by id
+export const updateLocalById = async (projectId: number, id: number, name: string) => {
+  const res =  await apiFetch(`/projects/${projectId}/locals/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({name})
+  });
+
+  return res.json();
+}
+
+// Delete local by id
+export const deleteLocalById = async (projectId: number, id: number) => {
+  await apiFetch(`/projects/${projectId}/locals/${id}`, {
+    method: 'DELETE'
+  });
+}
+
+//==========================================
+// Trees
+//==========================================
+
+// Create tree
+export const createTree = async (projectId: number, localId: number, data: any) => {
+  const res = await apiFetch(`/projects/${projectId}/locals/${localId}/trees`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+
+  return res.json();
+};
+
+// Get all trees
+export const getTrees = async (projectId:number, localId: number) => {
+  const res = await apiFetch(`/projects/${projectId}/locals/${localId}/trees`);
+  return res.json();
+};
+
+// Get tree by id
+export const getTreeById = async (projectId: number, localId: number, id: number) => {
+  const res = await apiFetch(`/projects/${projectId}/locals/${localId}/trees/${id}`);
+  return res.json();
+}
+
+// Update tree by id
+export const updateTreeById = async (projectId: number, localId: number, id: number, species: string, height: number, diameter: number, status: string, photoUrl: string) => {
+  const res = await apiFetch(`/projects/${projectId}/locals/${localId}/trees/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({species, height, diameter, status, photoUrl})
+  });
+
+  return res.json();
+}
+
+// Delete tree by id
+
+export const deleteTreeById = async (projectId: number, localId: number, id: number) => {
+  await apiFetch(`/projects/${projectId}/locals/${localId}/trees/${id}`, {
+    method: 'DELETE'
+  });
+}

@@ -41,3 +41,19 @@ app-example
 # generated native folders
 /ios
 /android
+
+# Secrets
+.env
+.env.*
+*.env
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
