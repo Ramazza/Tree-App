@@ -15,29 +15,43 @@ export default function CreateProject() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<any>({})
+
+  const validate = () => {
+    const newErrors: any = {};
+
+    if (!name.trim()) {
+      newErrors.name = 'Nome é obrigatório';
+    } else if (name.trim().length < 3) {
+      newErrors.name = 'Mínimo de 3 caracteres';
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  }
 
   const handleCreate = async () => {
-      if (!name || !description) {
-        Alert.alert('Erro', 'Preencha todos os campos');
-        return;
-      }
+    if (!validate()) return;
+      
   
-      try {
-        setLoading(true);
-  
-        await createProject(name, description);
-  
-        Alert.alert('Sucesso', 'Projeto criado!');
-        setName('');
-        setDescription('');
+    try {
+      setLoading(true);
 
-        return true;
-      } catch {
-        Alert.alert('Erro', 'Falha ao criar Projeto');
-      } finally {
-        setLoading(false);
-      }
-    };
+      await createProject(name.trim(), description);
+
+      Alert.alert('Sucesso', 'Projeto criado!');
+      setName('');
+      setDescription('');
+
+      return true;
+    } catch (e){
+      console.log(e);
+      Alert.alert('Erro', 'Falha ao cadastrar');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -49,6 +63,8 @@ export default function CreateProject() {
               onChangeText={setName}
               placeholder="Nome do Projeto"
             />
+            {errors.name && <Text style={styles.error}>{errors.name}</Text>}
+            
     
             <Input
               value={description}
@@ -115,5 +131,12 @@ const styles = StyleSheet.create({
   buttonText: {
     color: "#FFF",
     fontWeight: '600',
+  },
+
+  error: {
+    color: 'red',
+    fontSize: 12,
+    marginTop: -8,
+    marginBottom: 4,
   },
 });
