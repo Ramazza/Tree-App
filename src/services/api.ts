@@ -26,10 +26,10 @@ const apiFetch = async (url: string, options: RequestInit = {}) => {
 //==========================================
 
 // Create Project
-export const createProject = async (name: string, description: string) => {
+export const createProject = async (name: string, description: string, status: string) => {
   const res = await apiFetch('/projects', {
     method: 'POST',
-    body: JSON.stringify({ name, description }),
+    body: JSON.stringify({ name, description, status }),
   });
 
   return res.json();
@@ -48,10 +48,10 @@ export const getProjectById = async (id: number) => {
 }
 
 // Update project by id
-export const updateProjectById = async (id: number, name: string, description: string) => {
+export const updateProjectById = async (id: number, name: string, description: string, status: string) => {
   const res = await apiFetch(`/projects/${id}`, {
     method: 'PATCH',
-    body: JSON.stringify({name, description})
+    body: JSON.stringify({name, description, status})
   });
 
   return res.json();
@@ -69,10 +69,10 @@ export const deleteProjectById = async (id: number) => {
 //==========================================
 
 // Create local
-export const createLocal = async (projectId: number, name: string) => {
+export const createLocal = async (projectId: number, name: string, description: string, address: string) => {
   const res = await apiFetch(`/projects/${projectId}/locals`, {
     method: 'POST',
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, description, address }),
   });
 
   return res.json();
@@ -91,10 +91,10 @@ export const getLocalById = async (projectId: number, id: number) => {
 }
 
 // Update local by id
-export const updateLocalById = async (projectId: number, id: number, name: string) => {
+export const updateLocalById = async (projectId: number, id: number, name: string, description: string, address: string) => {
   const res =  await apiFetch(`/projects/${projectId}/locals/${id}`, {
     method: 'PATCH',
-    body: JSON.stringify({name})
+    body: JSON.stringify({name, description, address})
   });
 
   return res.json();
@@ -112,10 +112,19 @@ export const deleteLocalById = async (projectId: number, id: number) => {
 //==========================================
 
 // Create tree
-export const createTree = async (projectId: number, localId: number, data: any) => {
+export const createTree = async (
+  projectId: number, 
+  localId: number, 
+  internalTreeId: number,
+  species: string, 
+  popularName: string,
+  plantedAt: string, 
+  latitude: number, 
+  longitude: number
+) => {
   const res = await apiFetch(`/projects/${projectId}/locals/${localId}/trees`, {
     method: 'POST',
-    body: JSON.stringify(data),
+    body: JSON.stringify({internalTreeId, species, popularName, plantedAt, latitude, longitude}),
   });
 
   return res.json();
@@ -134,10 +143,20 @@ export const getTreeById = async (projectId: number, localId: number, id: number
 }
 
 // Update tree by id
-export const updateTreeById = async (projectId: number, localId: number, id: number, species: string, height: number, diameter: number, status: string, photoUrl: string) => {
+export const updateTreeById = async (
+  projectId: number, 
+  localId: number, 
+  id: number, 
+  internalTreeId: number,
+  species: string, 
+  popularName: string,
+  plantedAt: string, 
+  latitude: number, 
+  longitude: number
+) => {
   const res = await apiFetch(`/projects/${projectId}/locals/${localId}/trees/${id}`, {
     method: 'PATCH',
-    body: JSON.stringify({species, height, diameter, status, photoUrl})
+    body: JSON.stringify({internalTreeId, species, popularName, plantedAt, latitude, longitude})
   });
 
   return res.json();
@@ -147,6 +166,71 @@ export const updateTreeById = async (projectId: number, localId: number, id: num
 
 export const deleteTreeById = async (projectId: number, localId: number, id: number) => {
   await apiFetch(`/projects/${projectId}/locals/${localId}/trees/${id}`, {
+    method: 'DELETE'
+  });
+}
+
+//==========================================
+// Tree Measurement
+//==========================================
+
+// Create measurement
+export const createTreeMeasurement = async (
+  projectId: number, 
+  localId: number, 
+  treeId: number, 
+  height: number,
+  dap: number,
+  status: string,
+  photoUrl: string,
+  notes: string,
+  management: string
+) => {
+  const res = await apiFetch(`/projects/${projectId}/locals/${localId}/trees/${treeId}/measurements`, {
+    method: 'POST',
+    body: JSON.stringify({height, dap, status, photoUrl, notes, management}),
+  });
+
+  return res.json();
+};
+
+// Get all measurements
+export const getTreeMeasurements = async (projectId:number, localId: number, treeId: number) => {
+  const res = await apiFetch(`/projects/${projectId}/locals/${localId}/trees/${treeId}/measurements`);
+  return res.json();
+};
+
+// Get tree measurement by id
+export const getTreeMeasurementById = async (projectId: number, localId: number, treeId: string, id: number) => {
+  const res = await apiFetch(`/projects/${projectId}/locals/${localId}/trees/${treeId}/measurements/${id}`);
+  return res.json();
+}
+
+// Update tree measurement by id
+export const updateTreeMeasurementById = async (
+  projectId: number, 
+  localId: number, 
+  treeId: number,
+  id: number, 
+  height: number,
+  dap: number,
+  status: string,
+  photoUrl: string,
+  notes: string,
+  management: string
+) => {
+  const res = await apiFetch(`/projects/${projectId}/locals/${localId}/trees/${treeId}/measurements/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({height, dap, status, photoUrl, notes, management})
+  });
+
+  return res.json();
+}
+
+// Delete tree measurement by id
+
+export const deleteTreeMeasurementById = async (projectId: number, localId: number, treeId: number, id: number) => {
+  await apiFetch(`/projects/${projectId}/locals/${localId}/trees/${treeId}/measurements/${id}`, {
     method: 'DELETE'
   });
 }
